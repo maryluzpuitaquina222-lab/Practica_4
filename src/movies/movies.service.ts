@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, MoreThanOrEqual } from 'typeorm';
 import { Movie } from './entities/movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
+import { SearchMoviesDto } from './dto/search-movies.dto';
 
 @Injectable()
 export class MoviesService {
@@ -39,4 +40,23 @@ export class MoviesService {
     const movie = await this.findOne(id);
     await this.movieRepository.remove(movie);
   }
+
+  // 🔥 Nuevo método de búsqueda con filtros opcionales
+  async search(filters: SearchMoviesDto): Promise<Movie[]> {
+    const where: any = {};
+
+    if (filters.genre) {
+      where.genre = filters.genre;
+    }
+    if (filters.year) {
+      where.year = filters.year;
+    }
+    if (filters.minRating !== undefined) {
+      where.rating = MoreThanOrEqual(filters.minRating);
+    }
+
+    return this.movieRepository.find({ where });
+  }
 }
+
+// search service implemented
